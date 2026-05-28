@@ -1,7 +1,4 @@
 #	Idea
--Tracing accuracy scoring — evaluate how closely the user's strokes follow the guide path
-
--Progress tracking — remember which letters the user has practiced and show a progress bar
 
 -Animated stroke guidance — animate the correct stroke order step-by-step before the user traces
 
@@ -9,6 +6,7 @@
 
 ---
 # Bengali Alphabet Tracing — বাংলা বর্ণমালা ট্রেসিং
+[![Read in Bengali](https://img.shields.io/badge/বাংলা-green.svg)](README.bn.md)
 
 An interactive ***Android app*** for learning to write the Bengali alphabet through guided tracing exercises, with audio pronunciation for every character and animated stroke guidance.
 
