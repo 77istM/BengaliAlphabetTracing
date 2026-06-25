@@ -1,10 +1,3 @@
-#	Idea
-
--Animated stroke guidance — animate the correct stroke order step-by-step before the user traces
-
--Stroke-by-stroke hints — reveal guide strokes one at a time as hints
-
----
 # Bengali Alphabet Tracing — বাংলা বর্ণমালা ট্রেসিং
 [![Read in Bengali](https://img.shields.io/badge/বাংলা-green.svg)](README.bn.md)
 
@@ -13,8 +6,8 @@ An interactive ***Android app*** for learning to write the Bengali alphabet thro
 ---
 
 ## Demo Video
-
-- A short is available at: https://youtube.com/shorts/nPt05Z7ERsM.
+- [Youtube](https://youtube.com/shorts/nPt05Z7ERsM)
+- [Play Store tester form](https://docs.google.com/forms/d/e/1FAIpQLSeaLLJ2jkkzwRKu2JTcUCiv2ydckXSH0W2pt9sooQAPIk3XFg/viewform?usp=sharing&ouid=106355498760124189462)
 - Google Play: //Working towards
 
 ---
@@ -114,4 +107,13 @@ Filter the practice session to focus on a specific group:
 | Architecture | MVVM with ViewModel & StateFlow |
 | Design | Material Design 3 |
 | Audio | Android MediaPlayer |
+
+---
+
+#	Idea
+
+-Animated stroke guidance — animate the correct stroke order step-by-step before the user traces
+
+-Stroke-by-stroke hints — reveal guide strokes one at a time as hints
+---
 
