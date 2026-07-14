@@ -2,12 +2,16 @@ package com.example.englishtobengaliphonix
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -18,7 +22,9 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun TracingCanvas(
@@ -32,6 +38,8 @@ fun TracingCanvas(
     onDragStart: (Offset) -> Unit,
     onDrag: (Offset) -> Unit,
     onDragEnd: () -> Unit,
+    isRecordingMode: Boolean = false,
+    onToggleRecording: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // Pre-compute animated path and tip position before entering the draw scope
@@ -105,6 +113,24 @@ fun TracingCanvas(
                     style = Stroke(width = 100f, cap = StrokeCap.Round, join = StrokeJoin.Round)
                 )
             }
+        }
+
+        // 5. Recording Mode Indicator / Toggle (Secret shortcut: click the corner)
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (isRecordingMode) Color.Red.copy(alpha = 0.7f) else Color.Transparent)
+                .clickable { onToggleRecording() }
+                .padding(4.dp)
+        ) {
+            Text(
+                text = if (isRecordingMode) "REC MODE ON" else "•",
+                color = if (isRecordingMode) Color.White else Color.LightGray,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }

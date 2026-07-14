@@ -24,6 +24,7 @@ fun TracingScreen(
     val hasUserDrawn     by viewModel.hasUserDrawn.collectAsState()
     val categoryProgress by viewModel.categoryProgress.collectAsState()
     val currentBestScore by viewModel.currentBestScore.collectAsState()
+    val isRecordingMode  by viewModel.isRecordingMode.collectAsState()
     val currentLetter    = viewModel.currentLetter
 
     val letterPath = remember(currentLetter) { scalePath(currentLetter.mainPath) }
@@ -84,7 +85,9 @@ fun TracingScreen(
                 visibleHintCount = visibleHintCount,
                 onDragStart      = { offset -> viewModel.startPath(offset) },
                 onDrag           = { position -> viewModel.dragTo(position) },
-                onDragEnd        = { }
+                onDragEnd        = { viewModel.endPath() },
+                isRecordingMode  = isRecordingMode,
+                onToggleRecording = { viewModel.toggleRecordingMode() }
             )
 
             Spacer(modifier = Modifier.height(16.dp))

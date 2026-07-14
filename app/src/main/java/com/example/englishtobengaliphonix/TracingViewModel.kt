@@ -58,6 +58,13 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
     private val _visibleHintCount = MutableStateFlow(0)
     val visibleHintCount: StateFlow<Int> = _visibleHintCount.asStateFlow()
 
+    // ── Recording Mode (Utility) ─────────────────────────────────────────────
+    private val _isRecordingMode = MutableStateFlow(false)
+    val isRecordingMode: StateFlow<Boolean> = _isRecordingMode.asStateFlow()
+
+    private val recordedStrokes = mutableListOf<String>()
+    private var currentRecordedPath = mutableListOf<Offset>()
+
     // ── Accuracy scoring ─────────────────────────────────────────────────────
     /** Most-recently computed score (0–100), or null if not yet scored this session. */
     private val _lastScore = MutableStateFlow<Float?>(null)
@@ -145,6 +152,11 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
         _userPath.value = Path()
         _hasUserDrawn.value = false
         _lastScore.value = null
+        if (_isRecordingMode.value) {
+            recordedStrokes.clear()
+            currentRecordedPath.clear()
+            Log.d(TAG, "Recording cleared for ${currentLetter.name}")
+        }
     }
 
     fun startPath(offset: Offset) {
@@ -154,6 +166,11 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
         }
         _userPath.value = newPath
         _hasUserDrawn.value = true
+
+        if (_isRecordingMode.value) {
+            currentRecordedPath.clear()
+            currentRecordedPath.add(offset)
+        }
     }
 
     fun dragTo(position: Offset) {
@@ -162,6 +179,48 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
             lineTo(position.x, position.y)
         }
         _userPath.value = newPath
+
+        if (_isRecordingMode.value) {
+            currentRecordedPath.add(position)
+        }
+    }
+
+    fun endPath() {
+        if (_isRecordingMode.value && currentRecordedPath.isNotEmpty()) {
+            val svgPath = convertPointsToSvgPath(currentRecordedPath)
+            recordedStrokes.add(svgPath)
+            Log.d(TAG, "--- RECORDED STROKE for ${currentLetter.name} ---")
+            Log.d(TAG, "Stroke Count: ${recordedStrokes.size}")
+            Log.d(TAG, "All Strokes: guidePaths = listOf(\n${recordedStrokes.joinToString(",\n") { "\"$it\"" }}\n)")
+            currentRecordedPath.clear()
+        }
+    }
+
+    fun toggleRecordingMode() {
+        _isRecordingMode.value = !_isRecordingMode.value
+        if (_isRecordingMode.value) {
+            clearPath()
+            Log.d(TAG, "Recording Mode ENABLED for ${currentLetter.name}")
+        } else {
+            Log.d(TAG, "Recording Mode DISABLED")
+        }
+    }
+
+    private fun convertPointsToSvgPath(points: List<Offset>): String {
+        if (points.isEmpty()) return ""
+        val sb = StringBuilder()
+        // We need to unscale the points back to the original coordinate space (roughly 1000x1000)
+        // because scalePath in PathUtils scales them UP to 800px on screen.
+        // However, for simplicity and consistency with how scalePath works,
+        // we'll record them in the screen space and trust scalePath(recordedPath) 
+        // to handle it, OR we can inverse the transformation.
+        // Let's record them as they are and see.
+        
+        sb.append("M${points[0].x},${points[0].y}")
+        for (i in 1 until points.size) {
+            sb.append("L${points[i].x},${points[i].y}")
+        }
+        return sb.toString()
     }
 
     // ── Animated guidance ────────────────────────────────────────────────────
