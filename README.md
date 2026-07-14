@@ -110,10 +110,13 @@ Filter the practice session to focus on a specific group:
 
 ---
 
-#	Idea
+#	Needs working
 
--Animated stroke guidance — animate the correct stroke order step-by-step before the user traces
+- Animated stroke guidance — animate the correct stroke order step-by-step before the user traces
+- Stroke-by-stroke hints — reveal guide strokes one at a time as hints
 
--Stroke-by-stroke hints — reveal guide strokes one at a time as hints
+# Audio
+- Google Text-to-Speech - Offline TTS engine voice data must be downloaded. May sound robotic.(Test it)
+- MediaPlayer or ExoPlayer to trigger mp3 files when user finishes tracing.
 ---
 
