@@ -88,6 +88,7 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
 
     private var animationJob: Job? = null
     private var mediaPlayer: MediaPlayer? = null
+    private var hasAutoPlayedCurrentLetter = false
 
     init {
         refreshProgress()
@@ -103,13 +104,18 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
     fun selectCategory(category: LetterCategory) {
         _selectedCategory.value = category
         _currentLetterIndex.value = rangeFor[category]!!.first
+        resetAutoPronunciationState()
         clearPath()
         refreshProgress()
     }
 
     // ── Audio ────────────────────────────────────────────────────────────────
-    fun playSound() {
+    fun playSound(autoTriggered: Boolean = false) {
         currentLetter.audioResId?.let { resId ->
+            if (autoTriggered && hasAutoPlayedCurrentLetter) {
+                return
+            }
+
             mediaPlayer?.release()
             mediaPlayer = MediaPlayer.create(getApplication(), resId)
             if (mediaPlayer == null) {
@@ -118,6 +124,9 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
                 return
             }
             _isPlaying.value = true
+            if (autoTriggered) {
+                hasAutoPlayedCurrentLetter = true
+            }
             mediaPlayer?.setOnCompletionListener {
                 _isPlaying.value = false
             }
@@ -134,6 +143,7 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
         val range = rangeFor[_selectedCategory.value]!!
         val next = _currentLetterIndex.value + 1
         _currentLetterIndex.value = if (next > range.last) range.first else next
+        resetAutoPronunciationState()
         clearPath()
         refreshProgress()
     }
@@ -142,6 +152,7 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
         val range = rangeFor[_selectedCategory.value]!!
         val prev = _currentLetterIndex.value - 1
         _currentLetterIndex.value = if (prev < range.first) range.last else prev
+        resetAutoPronunciationState()
         clearPath()
         refreshProgress()
     }
@@ -300,6 +311,12 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
         _lastScore.value = score
         progressRepository.saveBestScore(currentLetter.name, score)
         refreshProgress()
+
+        // Replay pronunciation when user achieves 70% accuracy
+        if (score >= 70f) {
+            hasAutoPlayedCurrentLetter = false
+            playSound(autoTriggered = true)
+        }
     }
 
     // ── Progress tracking ────────────────────────────────────────────────────
@@ -354,6 +371,10 @@ class TracingViewModel(application: Application) : AndroidViewModel(application)
         _visibleHintCount.value = 0
         _animStrokeIndex.value = 0
         _animProgress.value = 0f
+    }
+
+    private fun resetAutoPronunciationState() {
+        hasAutoPlayedCurrentLetter = false
     }
 
     override fun onCleared() {

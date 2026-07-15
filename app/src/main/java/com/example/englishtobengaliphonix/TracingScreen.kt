@@ -33,7 +33,7 @@ fun TracingScreen(
     }
 
     LaunchedEffect(currentLetter) {
-        viewModel.playSound()
+        viewModel.playSound(autoTriggered = true)
     }
 
     Column(
